@@ -76,6 +76,7 @@
     height: clamp(180px, 52vh, 460px);
     max-width: 30vw;
     object-fit: cover;
+    object-position: center 20%;
   }
 
   .frase {
@@ -151,6 +152,7 @@
     .polaroid { padding: 5px 5px 14px; }
     .polaroid img { width: 38vw; height: 24vh; height: 24dvh; max-width: none; }
     .final .polaroid img { width: 72vw; height: 52vh; height: 52dvh; }
+    .polaroid:first-child:nth-last-child(2) img, .polaroid:nth-child(2):last-child img { width: 42vw; height: 36vh; height: 36dvh; }
     .frase { font-size: 1.1rem; }
     .final .frase { font-size: 2rem; }
     .nav { padding: 12px 12px 18px; }
@@ -186,7 +188,7 @@
 
   <section class="pagina">
     <div class="fotos">
-      <figure class="polaroid"><img src="fotos/foto06.jpeg" alt="Con uniforme a los 11 años"></figure>
+      <figure class="polaroid"><img style="object-position: center top" src="fotos/foto06.jpeg" alt="Con uniforme a los 11 años"></figure>
       <figure class="polaroid"><img src="fotos/foto23.jpeg" alt="Abrazando a un pequeño"></figure>
       <figure class="polaroid"><img src="fotos/foto09.jpeg" alt="Junto a un bebé"></figure>
     </div>
@@ -233,9 +235,16 @@
     <div class="fotos">
       <figure class="polaroid"><img src="fotos/foto08.jpeg" alt="Paseando en bicicleta"></figure>
       <figure class="polaroid"><img src="fotos/foto18.jpeg" alt="Con los amigos"></figure>
-      <figure class="polaroid"><img src="fotos/foto19.jpeg" alt="Ya grande, sonriendo"></figure>
     </div>
     <p class="frase">Hoy eres todo un hombre, y cada recuerdo nos dice lo orgullosos que estamos de ti.</p>
+  </section>
+
+  <section class="pagina">
+    <div class="fotos">
+      <figure class="polaroid"><img src="fotos/foto19.jpeg" alt="Ya grande, sonriendo"></figure>
+      <figure class="polaroid"><img src="fotos/foto24.jpeg" alt="En familia frente al reloj de flores"></figure>
+    </div>
+    <p class="frase">Y hoy, rodeado de amor, sigues escribiendo la historia más bonita de todas.</p>
   </section>
 
   <section class="pagina final">
