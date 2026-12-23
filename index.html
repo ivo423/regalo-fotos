@@ -290,7 +290,7 @@
       videoId: VIDEO,
       playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: VIDEO, playsinline: 1 },
       events: {
-        onReady: () => { listo = true; player.setVolume(70); },
+        onReady: () => { listo = true; player.setVolume(70); player.unMute(); btnMusica.hidden = false; iniciarMusica(); },
         onStateChange: e => {
           sonando = e.data === YT.PlayerState.PLAYING;
           btnMusica.classList.toggle('sonando', sonando);
@@ -300,10 +300,19 @@
   };
 
   function iniciarMusica() {
-    if (!listo || sonando) return;
+    if (!listo) return;
+    if (sonando) return;
+    player.unMute();
     player.playVideo();
-    btnMusica.hidden = false;
   }
+
+  // Si el navegador bloquea el sonido al abrir, la música parte con el primer toque en cualquier parte
+  function primerToque() {
+    if (!listo) return; // aún cargando: seguimos esperando el siguiente toque
+    ['pointerdown', 'touchstart', 'keydown'].forEach(t => document.removeEventListener(t, primerToque, true));
+    if (!sonando) iniciarMusica();
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, primerToque, true));
 
   btnMusica.addEventListener('click', () => {
     if (!listo) return;
