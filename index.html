@@ -459,6 +459,23 @@
     if (e.key === 'ArrowLeft') mostrar(actual - 1);
   });
 
+  // Si una foto no carga (mala señal, etc.), se reintenta sola hasta 5 veces
+  function reintentarFoto(img) {
+    const n = +(img.dataset.intentos || 0);
+    if (n >= 5) return;
+    img.dataset.intentos = n + 1;
+    const base = img.getAttribute('src').split('?')[0];
+    setTimeout(() => { img.src = base + '?r=' + Date.now(); }, 800 * (n + 1));
+  }
+  document.querySelectorAll('.polaroid img').forEach(img => {
+    img.addEventListener('error', () => reintentarFoto(img));
+    if (img.complete && img.naturalWidth === 0) reintentarFoto(img);
+  });
+  // Al volver a la página (cambiar de pestaña o recuperar señal), revisar fotos rotas
+  window.addEventListener('online', () => document.querySelectorAll('.polaroid img').forEach(img => {
+    if (img.complete && img.naturalWidth === 0) { img.dataset.intentos = 0; reintentarFoto(img); }
+  }));
+
   // Ampliar foto al tocarla
   document.querySelectorAll('.polaroid img').forEach(img => {
     img.addEventListener('click', () => {
