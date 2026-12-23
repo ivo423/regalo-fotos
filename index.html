@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Nuestra historia en fotos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
     --suave: #ffd9b0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
   body {
     font-family: "Lora", Georgia, serif;
     color: var(--tinta);
@@ -27,7 +27,7 @@
     overflow: hidden;
   }
 
-  .libro { position: relative; width: 100%; height: 100%; }
+  .libro { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; }
 
   .pagina {
     position: absolute; inset: 0;
@@ -35,11 +35,9 @@
     gap: clamp(14px, 3vh, 32px);
     padding: 24px 16px 110px;
     opacity: 0; visibility: hidden;
-    transform: translateX(40px);
-    transition: opacity .7s ease, transform .7s ease, visibility .7s;
+    transition: opacity .6s ease, visibility .6s;
   }
-  .pagina.activa { opacity: 1; visibility: visible; transform: none; }
-  .pagina.anterior { transform: translateX(-40px); }
+  .pagina.activa { opacity: 1; visibility: visible; }
 
   /* Portada */
   .portada h1 {
@@ -72,7 +70,7 @@
   .polaroid:nth-child(1) { transform: rotate(-3deg); }
   .polaroid:nth-child(2) { transform: rotate(2deg); }
   .polaroid:nth-child(3) { transform: rotate(-1.5deg); }
-  .polaroid:hover { transform: rotate(0) scale(1.04); z-index: 2; }
+  @media (hover: hover) { .polaroid:hover { transform: rotate(0) scale(1.04); z-index: 2; } }
   .polaroid img {
     display: block;
     height: clamp(180px, 52vh, 460px);
@@ -148,11 +146,15 @@
 
   /* Celular */
   @media (max-width: 640px) {
-    .pagina { padding-bottom: 96px; }
-    .polaroid { padding: 6px 6px 18px; }
-    .polaroid img { height: auto; width: 40vw; max-width: none; aspect-ratio: 3 / 4; max-height: 32vh; }
-    .final .polaroid img { width: 78vw; max-height: 60vh; aspect-ratio: auto; }
-    .btn { padding: 12px 26px; }
+    .pagina { padding: 64px 12px 90px; gap: 14px; }
+    .fotos { gap: 10px; }
+    .polaroid { padding: 5px 5px 14px; }
+    .polaroid img { width: 38vw; height: 24vh; height: 24dvh; max-width: none; }
+    .final .polaroid img { width: 72vw; height: 52vh; height: 52dvh; }
+    .frase { font-size: 1.1rem; }
+    .final .frase { font-size: 2rem; }
+    .nav { padding: 12px 12px 18px; }
+    .btn { padding: 11px 24px; }
   }
 </style>
 </head>
@@ -169,14 +171,13 @@
   <section class="pagina">
     <div class="fotos">
       <figure class="polaroid"><img src="fotos/foto10.jpeg" alt="De niño pequeño, sonriendo"></figure>
-      <figure class="polaroid"><img src="fotos/foto05.jpeg" alt="De niño pequeño en el sillón"></figure>
+      <figure class="polaroid"><img src="fotos/foto17.jpeg" alt="Jugando de niño"></figure>
     </div>
     <p class="frase">Todo empezó con esta sonrisa, y desde entonces no ha dejado de iluminar a quienes te queremos.</p>
   </section>
 
   <section class="pagina">
     <div class="fotos">
-      <figure class="polaroid"><img src="fotos/foto17.jpeg" alt="Jugando de niño"></figure>
       <figure class="polaroid"><img src="fotos/foto22.jpeg" alt="Club deportivo, 2011"></figure>
       <figure class="polaroid"><img src="fotos/foto16.jpeg" alt="Con uniforme del colegio"></figure>
     </div>
@@ -301,21 +302,27 @@
 
   function iniciarMusica() {
     if (!listo) return;
-    if (sonando) return;
     player.unMute();
-    player.playVideo();
+    player.setVolume(70);
+    if (!sonando) player.playVideo();
   }
 
   // Si el navegador bloquea el sonido al abrir, la música parte con el primer toque en cualquier parte
-  function primerToque() {
-    if (!listo) return; // aún cargando: seguimos esperando el siguiente toque
-    ['pointerdown', 'touchstart', 'keydown'].forEach(t => document.removeEventListener(t, primerToque, true));
-    if (!sonando) iniciarMusica();
+  // (en el celular el permiso de sonido llega al soltar el dedo: touchend / click)
+  const eventosToque = ['touchend', 'click', 'keydown'];
+  let musicaActivada = false;
+  function primerToque(e) {
+    if (!listo || musicaActivada) return; // aún cargando: seguimos esperando el siguiente toque
+    if (e.target.closest && e.target.closest('#musica')) return; // el botón de música se maneja solo
+    musicaActivada = true;
+    eventosToque.forEach(t => document.removeEventListener(t, primerToque, true));
+    iniciarMusica();
   }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, primerToque, true));
+  eventosToque.forEach(t => document.addEventListener(t, primerToque, true));
 
   btnMusica.addEventListener('click', () => {
     if (!listo) return;
+    if (!musicaActivada || player.isMuted()) { musicaActivada = true; iniciarMusica(); return; }
     sonando ? player.pauseVideo() : player.playVideo();
   });
 
@@ -326,16 +333,6 @@
     if (zoom.classList.contains('visible')) { if (e.key === 'Escape') zoom.classList.remove('visible'); return; }
     if (e.key === 'ArrowRight') mostrar(actual + 1);
     if (e.key === 'ArrowLeft') mostrar(actual - 1);
-  });
-
-  // Deslizar con el dedo en el celular
-  let inicioX = null;
-  document.addEventListener('touchstart', e => { inicioX = e.touches[0].clientX; }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (inicioX === null || zoom.classList.contains('visible')) return;
-    const dx = e.changedTouches[0].clientX - inicioX;
-    if (Math.abs(dx) > 60) mostrar(actual + (dx < 0 ? 1 : -1));
-    inicioX = null;
   });
 
   // Ampliar foto al tocarla
